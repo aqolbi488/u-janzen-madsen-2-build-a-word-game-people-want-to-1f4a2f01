@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Tailspin — every word hands you the next letter</title>
+<style>
+  :root {
+    --bg: #10182b;
+    --panel: #1b2542;
+    --edge: #3d4f85;
+    --text: #f4f6ff;
+    --muted: #a9b6dd;
+    --accent: #ffd166;
+    --good: #6fe3a5;
+    --bad: #ff8fa3;
+    --tile: #f7e8b0;
+    --tile-edge: #c9a94e;
+    --tile-text: #2a2110;
+    --chain: #6fe3a5;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #app { max-width: 900px; margin: 0 auto; padding: 26px 20px 40px; }
+  .panel { background: var(--panel); border: 2px solid var(--edge); border-radius: 18px; padding: 26px 30px; }
+  .game-title { font-size: 54px; letter-spacing: 5px; margin: 0 0 2px; color: var(--accent); text-align: center; }
+  .game-title.small { font-size: 38px; }
+  .tagline { text-align: center; font-size: 21px; color: var(--muted); margin: 0 0 20px; font-style: italic; }
+  .howto h2 { font-size: 25px; margin: 0 0 10px; }
+  .rules { font-size: 18px; line-height: 1.55; margin: 0 0 12px; padding-left: 24px; }
+  .rules li { margin-bottom: 8px; }
+  .dict-note { font-size: 15px; color: var(--muted); }
+  .big-button { display: block; margin: 20px auto 6px; font-size: 25px; font-weight: 700; padding: 13px 34px; border-radius: 12px; border: none; background: var(--accent); color: #241b04; cursor: pointer; }
+  .big-button:hover { filter: brightness(1.08); }
+  .hint { text-align: center; color: var(--muted); font-size: 15px; margin: 4px 0 0; }
+  .hud { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 19px; font-weight: 700; margin-bottom: 10px; }
+  .hud .score { color: var(--accent); }
+  .hud .need { color: var(--chain); }
+  .score-bar { height: 14px; background: #0d1326; border-radius: 7px; overflow: hidden; margin-bottom: 16px; }
+  .score-fill { height: 100%; background: linear-gradient(90deg, #6fe3a5, #ffd166); transition: width 0.3s; }
+  .chain-strip { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; min-height: 44px; margin-bottom: 14px; }
+  .chain-label { font-weight: 800; color: var(--chain); font-size: 16px; letter-spacing: 1px; }
+  .chain-word { background: #24315e; border: 2px solid var(--edge); border-radius: 9px; padding: 4px 10px; font-size: 18px; font-weight: 700; letter-spacing: 1px; }
+  .chain-arrow { color: var(--accent); font-weight: 800; font-size: 18px; }
+  .chain-next { background: #14331f; border: 2px dashed var(--chain); border-radius: 9px; padding: 4px 10px; font-size: 18px; font-weight: 800; color: var(--chain); }
+  .rack { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
+  .tile { position: relative; width: 84px; height: 96px; border-radius: 12px; border: 3px solid var(--tile-edge); background: var(--tile); color: var(--tile-text); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px; }
+  .tile:hover { transform: translateY(-3px); }
+  .tile.used { opacity: 0.35; transform: translateY(6px); }
+  .tile.needed { border-color: var(--chain); box-shadow: 0 0 0 4px rgba(111, 227, 165, 0.45); }
+  .tile-letter { font-size: 44px; font-weight: 800; line-height: 1; }
+  .tile-value { font-size: 17px; font-weight: 700; color: #8a6d1f; }
+  .tile-need-mark { position: absolute; top: -13px; right: -6px; background: var(--chain); color: #0b2413; font-size: 12px; font-weight: 800; padding: 2px 6px; border-radius: 8px; }
+  .built-word { text-align: center; font-size: 42px; font-weight: 800; letter-spacing: 5px; min-height: 56px; border: 2px dashed var(--edge); border-radius: 12px; padding: 8px; margin-bottom: 12px; }
+  .built-word .need-letter { color: var(--chain); }
+  .feedback { font-size: 20px; text-align: center; min-height: 30px; margin: 0 0 14px; }
+  .feedback-good { color: var(--good); }
+  .feedback-bad { color: var(--bad); }
+  .feedback-info { color: var(--muted); }
+  .controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
+  .control-button { font-size: 16px; font-weight: 700; padding: 10px 15px; border-radius: 10px; border: 2px solid var(--edge); background: #28335c; color: var(--text); cursor: pointer; }
+  .control-button:hover { background: #33427a; }
+  .history h3 { font-size: 19px; margin: 8px 0 8px; color: var(--accent); }
+  .history-list { font-size: 17px; line-height: 1.6; margin: 0; padding-left: 22px; }
+  .final-score { text-align: center; font-size: 30px; font-weight: 800; margin: 10px 0; }
+  .best-note { font-size: 16px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main id="app" aria-label="Tailspin word game"></main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
